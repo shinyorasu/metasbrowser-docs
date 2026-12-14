@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>MetasBrowser — документация</title>
+    <meta
+      name="description"
+      content="Документация MetasBrowser: профили, отпечатки, прокси MetasNode, медиа, автоматизация и локальный API."
+    />
+    <link rel="icon" href="logo.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="MetasBrowser документация">
+        <img src="logo.png" alt="" />
+        <span>
+          <strong>MetasBrowser</strong>
+          <small>документация</small>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16.5 16.5 4 4"></path>
+          </svg>
+          <input id="search" type="search" placeholder="Поиск по документации" autocomplete="off" />
+        </label>
+        <a class="ghost-button" href="https://github.com/shinyorasu/metasbrowser-docs" target="_blank" rel="noreferrer">
+          GitHub
+        </a>
+        <button id="menu" class="icon-button" type="button" aria-label="Открыть меню" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside id="sidebar" class="sidebar">
+        <nav>
+          <p class="nav-title">Начало</p>
+          <a href="#overview">Обзор</a>
+          <a href="#install">Установка</a>
+          <a href="#quickstart">Быстрый старт</a>
+
+          <p class="nav-title">Работа</p>
+          <a href="#profiles">Профили</a>
+          <a href="#fingerprints">Отпечатки</a>
+          <a href="#screen">Экран и разрешения</a>
+          <a href="#media">Медиа и устройства</a>
+          <a href="#proxies">Прокси</a>
+          <a href="#automation">Автоматизация</a>
+
+          <p class="nav-title">Справочник</p>
+          <a href="#api">Локальный API</a>
+          <a href="#settings">Настройки</a>
+          <a href="#data">Данные и логи</a>
+          <a href="#limits">Ограничения</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </aside>
+
+      <main id="content" class="content">
+        <section id="overview" class="doc-section">
+          <div class="eyebrow">MetasBrowser 0.1.0</div>
+          <h1>Документация MetasBrowser</h1>
+          <p class="lead">
+            MetasBrowser — рабочее пространство для управления антидетект-профилями на Windows.
+            Приложение построено на Rust + Tauri 2 + React, а браузерный движок —
+            <a href="https://github.com/oss-invisible/playwright" target="_blank" rel="noreferrer">invisible-playwright</a>
+            (пропатченный Firefox 159) с нативным слоем отпечатков.
+          </p>
+          <div class="cards">
+            <article class="card">
+              <h3>Профили</h3>
+              <p>Отдельные каталоги, cookies, prefs, seed, прокси и полный набор аппаратных параметров.</p>
+            </article>
+            <article class="card">
+              <h3>Отпечатки</h3>
+              <p>CPU, экран, Canvas, WebGL, WebGPU, аудио, шрифты, медиа-устройства, WebRTC, timezone и locale.</p>
+            </article>
+            <article class="card">
+              <h3>Прокси</h3>
+              <p>MetasNode: шлюзы FR/US/SG, страны, регионы, города, ASN, Sticky и UDP.</p>
+            </article>
+            <article class="card">
+              <h3>Автоматизация</h3>
+              <p>Локальный HTTP API, Playwright endpoint и сценарии шагов для массовых задач.</p>
+            </article>
+          </div>
+          <div class="note">
+            <strong>Статус:</strong> MVP. Проверено на Windows 11 с движком Firefox 159:
+            запуск профиля, статусы, закрытие браузера и очистка процессов работают.
+          </div>
+        </section>
+
+        <section id="install" class="doc-section">
+          <h2>Установка</h2>
+          <h3>Требования</h3>
+          <ul>
+            <li>Windows 10/11 x64.</li>
+            <li>Node.js 20+.</li>
+            <li>Rust stable с MSVC toolchain и Visual Studio Build Tools (Desktop development with C++).</li>
+            <li>Python 3.11+.</li>
+            <li>WebView2 Runtime (обычно уже установлен в Windows).</li>
+          </ul>
+
+          <h3>Первичная настройка</h3>
+          <pre><code>npm install
+powershell -ExecutionPolicy Bypass -File .\engine\setup-engine.ps1
+npm run tauri dev</code></pre>
+          <p>
+            <code>setup-engine.ps1</code> создаёт <code>.venv</code>, устанавливает
+            <code>invisible-playwright</code>, скачивает движок Firefox (около 240 МБ, ~550 МБ
+            после распаковки) и проверяет его состояние. Скачивание может выглядеть как
+            зависание на медленной сети — это нормально.
+          </p>
+
+          <h3>Сборка релиза</h3>
+          <pre><code>npm run build
+npm run tauri build</code></pre>
+          <p>
+            Проверки разработки: <code>npm run typecheck</code>, <code>cargo test</code>,
+            <code>cargo clippy --all-targets -- -D warnings</code>.
+          </p>
+          <div class="note">
+            Python-сайдкар пока не упаковывается в установщик автоматически. Для переноса
+            соберите <code>.venv</code> и <code>engine/</code> через PyInstaller/Nuitka и
+            укажите путь в настройках.
+          </div>
+        </section>
+
+        <section id="quickstart" class="doc-section">
+          <h2>Быстрый старт</h2>
+          <ol class="steps">
+            <li>
+              <strong>Создайте профиль.</strong> Нажмите «Новый профиль», задайте имя и при
+              необходимости группу. Стартовый URL по умолчанию — <code>https://google.com</code>.
+            </li>
+            <li>
+              <strong>Выберите прокси.</strong> В разделе «Сеть и прокси» укажите «Новый прокси»
+              и подключите MetasNode, либо выберите сохранённый прокси и нажмите «Проверить».
+            </li>
+            <li>
+              <strong>Настройте отпечаток.</strong> Вкладка «Отпечаток»: процессор, экран,
+              Canvas, WebGL, аудио, шрифты, медиа и остальные параметры.
+            </li>
+            <li>
+              <strong>Запустите.</strong> Нажмите «Старт» в строке профиля. Окно браузера
+              откроется на основном мониторе уже с названием MetasBrowser и фирменной иконкой.
+            </li>
+            <li>
+              <strong>Остановите.</strong> Кнопка «Стоп» завершает браузер и освобождает профиль.
+            </li>
+          </ol>
+        </section>
+
+        <section id="profiles" class="doc-section">
+          <h2>Профили</h2>
+          <p>
+            Профиль хранит seed, настройки отпечатка, прокси, группы, теги, заметки и каталог
+            браузера. Каталоги профилей находятся в
+            <code>%APPDATA%\com.metasproxy.browser\profiles\&lt;id&gt;</code>.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Поле</th><th>По умолчанию</th><th>Что делает</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Имя</td><td>—</td><td>Название профиля в таблице и сводке.</td></tr>
+                <tr><td>Стартовый URL</td><td><code>https://google.com</code></td><td>Открывается сразу после запуска.</td></tr>
+                <tr><td>Seed</td><td>случайный</td><td>База для генерации отпечатка.</td></tr>
+                <tr><td>Экран</td><td>1920×1080</td><td>Разрешение, DPR, цветность и частота обновления.</td></tr>
+                <tr><td>Процессор</td><td>8 ядер</td><td><code>navigator.hardwareConcurrency</code> в главном потоке и Web Worker.</td></tr>
+                <tr><td>Память</td><td>8 ГБ</td><td>Параметр профиля; Firefox не отдаёт <code>navigator.deviceMemory</code>.</td></tr>
+                <tr><td>MAC / имя устройства</td><td>выкл.</td><td>Метаданные профиля; сайтам не видны.</td></tr>
+                <tr><td>Шрифты</td><td>Системные шрифты Windows</td><td>Набор шрифтов, попадающий в отпечаток.</td></tr>
+                <tr><td>Медиа</td><td>реальные</td><td>Количество микрофонов, динамиков и камер (0–3).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Группы и папки</h3>
+          <p>
+            Группы задают цвет и иконку, помогают фильтровать таблицу. Папки создаются вручную;
+            пустых папок по умолчанию нет.
+          </p>
+        </section>
+
+        <section id="fingerprints" class="doc-section">
+          <h2>Отпечатки</h2>
+          <p>
+            Значения из формы применяются движком при запуске. Часть параметров задаётся
+            напрямую, часть — через seed и валидированные профили движка.
+          </p>
+
+          <h3>Canvas (WebGL)</h3>
+          <p>
+            Режим «Шум» включает шум движка для Canvas и WebGL. Шум применяется как к
+            <code>toDataURL</code>, так и к сырым <code>getImageData</code> /
+            <code>readPixels</code>. Режим «Реальный» возвращает исходные пиксели.
+          </p>
+          <div class="note">
+            Шум стабилен для профиля: один и тот же seed даёт одинаковые сырые хеши между
+            запусками. PNG/data URL могут отличаться из-за служебных чанков.
+          </div>
+
+          <h3>WebGL</h3>
+          <p>
+            «WebGL info: Реальный» использует GPU из seed-профиля. «Вручную» позволяет выбрать
+            производителя и видеокарту из каталога реальных Windows GPU.
+          </p>
+          <div class="warning">
+            <strong>Важно:</strong> Firefox 159 санитизирует имя GPU до безопасного бакета
+            (NVIDIA GeForce GTX 980 / Radeon R9 200 / Intel HD Graphics). В форме выбирается
+            реальная карта, но сайт увидит бакет вендора. Это поведение движка, а не ошибка UI.
+          </div>
+
+          <h3>Аппаратные параметры</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Параметр</th><th>Значения</th><th>Применение</th></tr></thead>
+              <tbody>
+                <tr><td>Процессор</td><td>Реальный / 4, 6, 8, 12, 16 ядер</td><td>Главный поток и Worker.</td></tr>
+                <tr><td>Память</td><td>Реальная / 8, 16 ГБ</td><td>Профиль; <code>deviceMemory</code> в Firefox отсутствует.</td></tr>
+                <tr><td>MAC-адрес</td><td>Выкл / вручную</td><td>Метаданные профиля.</td></tr>
+                <tr><td>Имя устройства</td><td>Выкл / вручную</td><td>Метаданные профиля.</td></tr>
+                <tr><td>Шрифты</td><td>Системные Windows / вручную</td><td>Манифест шрифтов движка.</td></tr>
+                <tr><td>Аудио</td><td>Реальный / шум</td><td>Audio fingerprint.</td></tr>
+                <tr><td>WebRTC</td><td>Авто / выкл</td><td><code>media.peerconnection.enabled</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Timezone, locale, геолокация</h3>
+          <p>
+            «Авто по IP прокси» синхронизирует timezone и locale со страной прокси. В ручном
+            режиме можно задать точные координаты и точность. Несовпадение подсвечивается в
+            сводке.
+          </p>
+        </section>
+
+        <section id="screen" class="doc-section">
+          <h2>Экран и разрешения</h2>
+          <p>
+            В блоке «Параметры экрана и медиа» переключатель «Реальный / Вручную» управляет
+            разрешением. В ручном режиме доступен поисковый список распространённых разрешений:
+            1920×1080, 2560×1440, 1366×768, 1536×864, 1676×943, 1707×960 и другие.
+          </p>
+          <pre><code>Экран: 1920 x 1080
+DPR: 1 / 1.25 / 1.5 / 1.75 / 2 (ограничивается возможностями разрешения)
+Цветность: 24 / 30 бит
+Обновление: 60 / 144 Гц</code></pre>
+          <p>
+            Для 1920×1080 максимальный DPR ограничен 1.75; значение 2 сохраняется как 1.75.
+          </p>
+        </section>
+
+        <section id="media" class="doc-section">
+          <h2>Медиа и устройства</h2>
+          <p>
+            Блок «Медиа» задаёт количество устройств, которое видит
+            <code>navigator.mediaDevices.enumerateDevices()</code>.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Поле</th><th>Значения</th></tr></thead>
+              <tbody>
+                <tr><td>Микрофоны</td><td>0 / 1 / 2 / 3</td></tr>
+                <tr><td>Динамики</td><td>0 / 1 / 2 / 3</td></tr>
+                <tr><td>Камеры</td><td>0 / 1 / 2 / 3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            «Реальные» оставляет устройства движка по умолчанию (пара микрофон + камера).
+            «Вручную» подставляет выбранное количество с пустыми label/deviceId до выдачи
+            разрешения — как в обычном браузере.
+          </p>
+          <p>
+            Лимит медиа (<code>mediaMaxKb</code>) блокирует загрузку фото, видео и аудио
+            больше указанного размера. 0 — без ограничения.
+          </p>
+        </section>
+
+        <section id="proxies" class="doc-section">
+          <h2>Прокси</h2>
+          <p>
+            Новый прокси создаётся через MetasNode. В форме доступны API-ключ, проверка баланса,
+            шлюз, страна, регион, город, ASN, тип сессии, протокол, ОС и UDP.
+          </p>
+          <h3>MetasNode</h3>
+          <ul>
+            <li>API-ключ хранится локально. После успешной проверки справа появляется зелёная галочка.</li>
+            <li>Шлюзы: Франция, США, Сингапур.</li>
+            <li>Протоколы: HTTP и SOCKS5.</li>
+            <li>Сессия: ротация или Sticky; интервал Sticky — минуты/часы (по умолчанию 30 минут).</li>
+            <li>UDP доступен только для SOCKS5.</li>
+          </ul>
+          <h3>ОС</h3>
+          <p>Доступны: Любой, Windows, Android. iOS и macOS не предлагаются.</p>
+          <p>
+            Для Windows исключены неподдерживаемые направления: VG, AG и регион Berat County
+            (включая город Allambres). При смене ОС недопустимая страна/регион сбрасываются.
+          </p>
+          <h3>Сохранённый прокси</h3>
+          <p>
+            Выберите прокси из списка и нажмите «Проверить». Результат показывает статус,
+            задержку, exit IP и страну. Кнопка по высоте совпадает с выпадающим списком.
+          </p>
+          <div class="note">
+            Прямое подключение не анонимно: без прокси используется IP и WebRTC хоста.
+            Приложение предупреждает перед таким запуском.
+          </div>
+        </section>
+
+        <section id="automation" class="doc-section">
+          <h2>Автоматизация</h2>
+          <p>
+            Сценарии автоматизации выполняют шаги в браузере профиля: переходы, клики, ввод,
+            ожидания, логика, работа с файлами и сетью. Сценарий можно привязать к профилю.
+          </p>
+          <p>
+            Для внешних инструментов доступен локальный HTTP API и отдельный Playwright
+            endpoint профиля.
+          </p>
+          <pre><code>POST /v1/profiles/{id}/automation
+{
+  "steps": [ ... ],
+  "repeat": 1
+}</code></pre>
+        </section>
+
+        <section id="api" class="doc-section">
+          <h2>Локальный API</h2>
+          <p>
+            API слушает <code>http://127.0.0.1:51500</code>. Документация доступна по адресу
+            <code>/docs</code>. Если задан API-ключ, передавайте его в заголовке
+            <code>x-api-key</code>.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Метод</th><th>Путь</th><th>Назначение</th></tr></thead>
+              <tbody>
+                <tr><td>GET</td><td><code>/health</code></td><td>Состояние сервиса.</td></tr>
+                <tr><td>GET</td><td><code>/v1/profiles</code></td><td>Список профилей.</td></tr>
+                <tr><td>POST</td><td><code>/v1/profiles</code></td><td>Создать профиль (частичный ProfileInput).</td></tr>
+                <tr><td>GET</td><td><code>/v1/profiles/{id}</code></td><td>Получить профиль.</td></tr>
+                <tr><td>PUT</td><td><code>/v1/profiles/{id}</code></td><td>Обновить профиль.</td></tr>
+                <tr><td>DELETE</td><td><code>/v1/profiles/{id}</code></td><td>Удалить профиль.</td></tr>
+                <tr><td>POST</td><td><code>/v1/profiles/{id}/open</code></td><td>Запустить браузер.</td></tr>
+                <tr><td>POST</td><td><code>/v1/profiles/{id}/close</code></td><td>Остановить браузер.</td></tr>
+                <tr><td>GET</td><td><code>/v1/profiles/{id}/status</code></td><td>Статус профиля.</td></tr>
+                <tr><td>POST</td><td><code>/v1/profiles/{id}/playwright</code></td><td>Запустить Playwright endpoint.</td></tr>
+                <tr><td>GET</td><td><code>/v1/profiles/{id}/playwright</code></td><td>Информация об endpoint.</td></tr>
+                <tr><td>DELETE</td><td><code>/v1/profiles/{id}/playwright</code></td><td>Остановить endpoint.</td></tr>
+                <tr><td>POST</td><td><code>/v1/profiles/{id}/automation</code></td><td>Выполнить шаги автоматизации.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Пример</h3>
+          <pre><code>curl -X POST http://127.0.0.1:51500/v1/profiles \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Demo","startUrl":"https://google.com"}'</code></pre>
+        </section>
+
+        <section id="settings" class="doc-section">
+          <h2>Настройки</h2>
+          <ul>
+            <li><strong>Python</strong> — <code>python</code>, абсолютный путь или <code>.venv</code>.</li>
+            <li><strong>Engine script</strong> — по умолчанию <code>engine/launch_profile.py</code>.</li>
+            <li><strong>Binary path</strong> — опциональный путь к своей сборке Firefox.</li>
+            <li><strong>Launch timeout</strong> — сколько секунд профиль может висеть в <code>starting</code>.</li>
+            <li><strong>API port / API key</strong> — параметры локального API.</li>
+          </ul>
+          <p>
+            Приложение также ищет <code>.venv/Scripts/python.exe</code> и ресурсы Tauri,
+            поэтому упакованная версия может работать без ручных путей.
+          </p>
+        </section>
+
+        <section id="data" class="doc-section">
+          <h2>Данные и логи</h2>
+          <pre><code>%APPDATA%\com.metasproxy.browser\
+  state.json
+  profiles\&lt;profile-id&gt;\
+  launches\&lt;profile-id&gt;.json
+  logs\&lt;profile-id&gt;.log</code></pre>
+          <p>
+            <code>state.json</code> хранит профили, группы, прокси и настройки. В MVP пароли
+            прокси хранятся в открытом виде — для командного использования перенесите секреты
+            в OS keychain.
+          </p>
+        </section>
+
+        <section id="limits" class="doc-section">
+          <h2>Ограничения</h2>
+          <ul>
+            <li><strong>Только Windows x64.</strong></li>
+            <li><strong>Только Firefox 159.</strong> Chromium/CDP не поддерживается.</li>
+            <li>
+              <strong>Firefox санитизирует GPU.</strong> Вместо точной модели сайт видит бакет
+              вендора (GTX 980 / R9 200 / HD Graphics).
+            </li>
+            <li>
+              <strong><code>navigator.deviceMemory</code> в Firefox отсутствует.</strong>
+              Настройка «Память» хранится в профиле, но не отдаётся сайтам.
+            </li>
+            <li>
+              <strong>MAC и имя устройства</strong> — метаданные профиля, а не браузерные API.
+            </li>
+            <li>
+              <strong>Прямой профиль не анонимен.</strong> Без прокси используется сеть хоста.
+            </li>
+            <li>
+              <strong>Playwright endpoint</strong> использует отпечаток, прокси, locale и шрифты,
+              но не cookies/localStorage/extensions профиля.
+            </li>
+            <li>
+              <strong>Движок отправляет анонимный счётчик запусков на GitHub.</strong>
+              Учтите это перед коммерческим использованием.
+            </li>
+            <li>
+              <strong>Лицензии:</strong> invisible-playwright (MIT + Apache-2.0), Firefox
+              (MPL-2.0), Playwright (Apache-2.0).
+            </li>
+          </ul>
+        </section>
+
+        <section id="faq" class="doc-section">
+          <h2>FAQ</h2>
+          <details>
+            <summary>Профиль открывается не на том мониторе</summary>
+            <p>
+              Приложение принудительно выравнивает видимую рамку окна по рабочей области
+              основного монитора. Если окно всё равно ушло на другой монитор, остановите профиль
+              и запустите снова; геометрия перезаписывается при каждом старте.
+            </p>
+          </details>
+          <details>
+            <summary>При запуске мелькает Nightly</summary>
+            <p>
+              Окно перехватывается до показа, получает название MetasBrowser и иконку, и только
+              затем показывается. Если вы видите Nightly, проверьте, что используется актуальная
+              сборка приложения.
+            </p>
+          </details>
+          <details>
+            <summary>Почему CPU показывает не то число?</summary>
+            <p>
+              Проверьте значение в профиле и в самом браузере. Движок применяет
+              <code>hardware.concurrency</code> и в главном потоке, и в Web Worker. Если сайт
+              показывает другое число, он может читать другой профиль или кэшированные данные.
+            </p>
+          </details>
+          <details>
+            <summary>Почему WebGL показывает R9 200 вместо выбранной карты?</summary>
+            <p>
+              Firefox 159 санитизирует renderer до бакета вендора. В форме можно выбрать любую
+              реальную карту, но сайт увидит бакет. Это ограничение движка.
+            </p>
+          </details>
+          <details>
+            <summary>Почему «Память» не видна на сайте?</summary>
+            <p>
+              Firefox не реализует <code>navigator.deviceMemory</code>. Поле сохраняется в
+              профиле и используется в предпросмотре, но сайтам не отдаётся.
+            </p>
+          </details>
+          <details>
+            <summary>API не отвечает</summary>
+            <p>
+              Проверьте <code>http://127.0.0.1:51500/health</code>. Если порт занят, измените
+              его в настройках и перезапустите приложение.
+            </p>
+          </details>
+        </section>
+
+        <footer class="doc-footer">
+          <span>MetasBrowser 0.1.0</span>
+          <a href="https://github.com/shinyorasu/metasbrowser-docs" target="_blank" rel="noreferrer">Исходники документации</a>
+        </footer>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
